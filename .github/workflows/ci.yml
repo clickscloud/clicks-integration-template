@@ -10,16 +10,17 @@ jobs:
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: |
+          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
+          bun install --frozen-lockfile
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: pnpm build
-      - run: pnpm typecheck
-      - run: pnpm test
+      - run: bun run build
+      - run: bun run typecheck
+      - run: bun run test
       # Starts the built integration against a local fake Clicks and runs every conformance check.
-      - run: pnpm conformance
+      - run: bun run conformance
