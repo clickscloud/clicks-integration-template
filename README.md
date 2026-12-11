@@ -24,6 +24,7 @@ bun run conformance    # starts the integration and a fake Clicks, runs every ch
 | `src/catalog/`      | Your service, plans, parameter schemas and meters. Ids never change once published.                                                                 |
 | `src/osb/`          | `OsbService`: provision, update, deprovision, suspend and resume, bind and unbind against the store and your product. The SDK serves it at `/v2/*`. |
 | `src/launch/`       | `POST /clicks/launch`: verifies the launch token, shows a paused page while suspended, then hands the member to your app.                           |
+| `src/welcome/`      | The demo page a launch ends on. Remove it with `DemoProduct`.                                                                                       |
 | `src/usage/`        | Collects your totals and reports them to Clicks on a schedule. `POST /clicks/usage/push` (signed) triggers a push.                                  |
 | `src/store/`        | Postgres store (set `DATABASE_URL`), or a memory store for local runs.                                                                              |
 | `src/health/`       | `GET /health` (terminus).                                                                                                                           |
