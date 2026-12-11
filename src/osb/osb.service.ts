@@ -145,7 +145,7 @@ export class OsbService implements OsbHandlers {
   }
 
   /** @inheritDoc */
-  async lastOperation({ instanceId }: OsbRequestContext): Promise<LastOperation> {
+  async lastOperation({ instanceId }: OsbRequestContext & { operation: string | null }): Promise<LastOperation> {
     const record = await this.store.getInstance(instanceId);
     if (!record || record.status === 'deprovisioned') throw gone('instance');
     return { state: record.status === 'failed' ? 'failed' : 'succeeded' };
