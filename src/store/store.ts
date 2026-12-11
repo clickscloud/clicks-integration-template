@@ -1,4 +1,4 @@
-import type { ClicksContext, NonceStore } from '@clickscloud/app-sdk';
+import type { ClicksContext, NonceStore } from '@clickscloud/integration-sdk';
 
 export type InstanceStatus = 'provisioning' | 'active' | 'failed' | 'deprovisioned';
 export type ClicksState = 'active' | 'suspended';
@@ -37,7 +37,7 @@ export interface BindingRecord {
 }
 
 /**
- * The app's state. Postgres in production, memory for local runs and tests.
+ * The integration's state. Postgres in production, memory for local runs and tests.
  * Nonces and launch `jti`s share {@link NonceStore}.
  */
 export interface Store extends NonceStore {

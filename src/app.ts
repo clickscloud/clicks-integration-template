@@ -4,7 +4,7 @@ import {
   ClicksRequestVerifier,
   httpJwksFetcher,
   loadPrivateKey,
-} from '@clickscloud/app-sdk';
+} from '@clickscloud/integration-sdk';
 import { buildCatalog } from './catalog';
 import type { AppConfig } from './config';
 import { LaunchHandler } from './launch';

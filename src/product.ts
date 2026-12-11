@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'crypto';
-import type { ClicksContext } from '@clickscloud/app-sdk';
+import type { ClicksContext } from '@clickscloud/integration-sdk';
 
 /** Throw from `changePlan` to refuse a change; Clicks gets a 422 and nothing is applied. */
 export class RefusedChange extends Error {}
@@ -31,7 +31,7 @@ export interface Product {
   revokeCredentials(externalId: string, bindingId: string): Promise<void>;
   /** Running totals for the current UTC month, one value per meter key. */
   usage(externalId: string): Promise<Record<string, string>>;
-  /** Where to send a signed-in member: your app's own sign-in handoff URL. */
+  /** Where to send a signed-in member: your integration's own sign-in handoff URL. */
   launchUrl(externalId: string, member: { sub: string; email: string; admin: boolean; path?: string | null }): Promise<string>;
 }
 

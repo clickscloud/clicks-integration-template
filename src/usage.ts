@@ -5,7 +5,7 @@ import {
   type SignatureScope,
   type SigningKey,
   type UsageReport,
-} from '@clickscloud/app-sdk';
+} from '@clickscloud/integration-sdk';
 import type { Product } from './product';
 import type { Store } from './store/store';
 import type { Logger } from './util';

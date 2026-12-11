@@ -8,9 +8,9 @@ importers:
 
   .:
     dependencies:
-      '@clickscloud/app-sdk':
-        specifier: ^1.1.0
-        version: 1.1.0
+      '@clickscloud/integration-sdk':
+        specifier: ^1.0.0
+        version: 1.0.0
       pg:
         specifier: ^8.23.1
         version: 8.23.1
@@ -18,9 +18,9 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@clickscloud/app-test-kit':
-        specifier: ^1.0.1
-        version: 1.0.1
+      '@clickscloud/integration-test-kit':
+        specifier: ^1.0.0
+        version: 1.0.0
       '@types/jest':
         specifier: ^30.0.0
         version: 30.0.0
@@ -213,12 +213,12 @@ packages:
   '@bcoe/v8-coverage@0.2.3':
     resolution: {integrity: sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==}
 
-  '@clickscloud/app-sdk@1.1.0':
-    resolution: {integrity: sha512-FRBQDeEN7YfVsG8W5euS14nTnrDIULOgOZvUkjkeYqqRw+mOvPSTo87EoUdrXfu84fNUNBlG3U584MHAmfqBrQ==, tarball: https://npm.pkg.github.com/download/@clickscloud/app-sdk/1.1.0/393741cc7a3c261f5abb00bfcecc329b43e0686b}
+  '@clickscloud/integration-sdk@1.0.0':
+    resolution: {integrity: sha512-Omv0eX6GSRk+k68WFgRW9jhGFPGvh00wz9X2R+pbVCFwSDYprd5got/ctLWGP3o0LPwINEDsxwVh2Wv3ok9RNg==, tarball: https://npm.pkg.github.com/download/@clickscloud/integration-sdk/1.0.0/da0dd17761aaf018aded21f72f760be2f6cb9a24}
     engines: {node: '>=20'}
 
-  '@clickscloud/app-test-kit@1.0.1':
-    resolution: {integrity: sha512-4PDdVp2bUzXAOAQAtBhATt9vCr9HKzWjpID1Liqph5LEbUraxmhcRcgl5vKahw2FY+Qwwka6mbLmwMGJKwX09Q==, tarball: https://npm.pkg.github.com/download/@clickscloud/app-test-kit/1.0.1/6eafd21d35fcfd078949270561b6fd4ad5ba7f1d}
+  '@clickscloud/integration-test-kit@1.0.0':
+    resolution: {integrity: sha512-w/rY/fAgvWkwJh1X3V4Em1yHOd+n/XXaig0S1vw75H3K/rjQ/AfPCQ8rZkhAjRlGHF99TcXpyWdH7AxDzEreAQ==, tarball: https://npm.pkg.github.com/download/@clickscloud/integration-test-kit/1.0.0/7f441dadc038099051447b18fcd6ab9047ee1fb7}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -1710,13 +1710,13 @@ snapshots:
 
   '@bcoe/v8-coverage@0.2.3': {}
 
-  '@clickscloud/app-sdk@1.1.0':
+  '@clickscloud/integration-sdk@1.0.0':
     dependencies:
       zod: 4.6.7
 
-  '@clickscloud/app-test-kit@1.0.1':
+  '@clickscloud/integration-test-kit@1.0.0':
     dependencies:
-      '@clickscloud/app-sdk': 1.1.0
+      '@clickscloud/integration-sdk': 1.0.0
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
 

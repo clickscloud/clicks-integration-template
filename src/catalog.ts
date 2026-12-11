@@ -1,4 +1,4 @@
-import type { OsbCatalog } from '@clickscloud/app-sdk';
+import type { OsbCatalog } from '@clickscloud/integration-sdk';
 
 /** Ids never change once published; names may. Replace these with your own (uuids). */
 export const SERVICE_ID = '5f0e8c1a-2b7d-4e0a-9d3f-6a1c8b2e4f10';

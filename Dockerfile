@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# docker build --secret id=npmrc,src=$HOME/.npmrc -t my-clicks-app .
+# docker build --secret id=npmrc,src=$HOME/.npmrc -t my-clicks-integration .
 # The npmrc secret (a GitHub Packages read token for @clickscloud) is mounted for the install only.
 FROM node:24-alpine AS build
 RUN corepack enable

@@ -2,7 +2,7 @@ import {
   verifyLaunchToken,
   type ClicksKeys,
   type LaunchVerifyResult,
-} from '@clickscloud/app-sdk';
+} from '@clickscloud/integration-sdk';
 import type { Product } from './product';
 import type { Reply } from './reply';
 import type { Store } from './store/store';
@@ -36,13 +36,13 @@ export interface LaunchDeps {
 
 const INVALID: PageInput = {
   title: 'This link has expired',
-  message: 'Links from Clicks work once and only for a minute. Go back to Clicks and open the app again.',
+  message: 'Links from Clicks work once and only for a minute. Go back to Clicks and open the integration again.',
 };
 
 /**
  * `POST {launch_url}` with a form field `launch_token`. A valid token is an
  * EdDSA JWT from Clicks: verify it, accept its `jti` once, find the instance,
- * show a paused page while suspended, then hand the member to your app.
+ * show a paused page while suspended, then hand the member to your integration.
  */
 export class LaunchHandler {
   constructor(private readonly deps: LaunchDeps) {}
@@ -74,8 +74,8 @@ export class LaunchHandler {
     ) {
       this.deps.log('launch.refused', { reason: 'unknown_instance', instance_id: claims.instance_id });
       return this.page(404, {
-        title: 'The app isn’t available',
-        message: 'This app is not set up for this store any more. Turn it on again from Clicks.',
+        title: 'The integration isn’t available',
+        message: 'This integration is not set up for this store any more. Turn it on again from Clicks.',
         ...back,
       });
     }

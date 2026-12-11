@@ -21,5 +21,5 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
-      # Starts the built app against a local fake Clicks and runs every conformance check.
+      # Starts the built integration against a local fake Clicks and runs every conformance check.
       - run: pnpm conformance
