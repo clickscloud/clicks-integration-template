@@ -74,6 +74,25 @@ describe('launch and usage, end to end', () => {
     expect((await launch(value)).status).toBe(401);
   });
 
+  it('lands a launched member on the demo page', async () => {
+    const value = token();
+    const location = (await launch(value)).headers.get('location') ?? '';
+    expect(location).not.toContain(value);
+    const landed = await fetch(location);
+    expect(landed.status).toBe(200);
+    const html = await landed.text();
+    expect(html).toContain('Launch successful');
+    expect(html).toContain('src/product/demo-product.ts');
+    expect(html).not.toContain(value);
+  });
+
+  it('escapes the tenant on the demo page', async () => {
+    const response = await fetch(`${integration.baseUrl}/welcome?tenant=${encodeURIComponent('<script>x</script>')}`);
+    const html = await response.text();
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;script&gt;');
+  });
+
   it('shows the paused page while suspended', async () => {
     expect(
       (await osb(`/v2/service_instances/${instanceId}/clicks_state`, 'PUT', { state: 'suspended', reason: 'unpaid' }))
