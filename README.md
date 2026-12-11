@@ -7,12 +7,12 @@ This template implements the whole contract. You replace one file, `src/product.
 ## Run it
 
 ```bash
-pnpm install          # needs a read token for @clickscloud in ~/.npmrc
-pnpm build
-pnpm conformance      # starts the integration and a fake Clicks, runs every check
+bun install          # needs a read token for @clickscloud in ~/.npmrc
+bun run build
+bun run conformance      # starts the integration and a fake Clicks, runs every check
 ```
 
-`pnpm conformance` uses `@clickscloud/integration-test-kit` (`clicks-integration-test --fake-clicks`): a local Clicks with its own test keys, a JWKS and a usage endpoint. Pass extra options through, for example `pnpm conformance --json`. CI runs the same command.
+`bun run conformance` uses `@clickscloud/integration-test-kit` (`clicks-integration-test --fake-clicks`): a local Clicks with its own test keys, a JWKS and a usage endpoint. Pass extra options through, for example `bun run conformance --json`. CI runs the same command.
 
 ## What is here
 
@@ -33,7 +33,7 @@ Signing and verifying come from `@clickscloud/integration-sdk` (signature v2, th
 
 1. Replace `DemoProduct` in `src/product.ts`; every method must be safe to repeat. Refuse a plan change with `RefusedChange`, a bad request with `RefusedRequest`.
 2. Edit `src/catalog.ts`: your service name (a lowercase slug), plans, schemas and meters. Generate new uuids for the service and plan ids.
-3. Run `pnpm conformance` until it is green, then register your dev URL and public key with Clicks.
+3. Run `bun run conformance` until it is green, then register your dev URL and public key with Clicks.
 
 ## Configuration
 
