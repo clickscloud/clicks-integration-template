@@ -16,6 +16,7 @@ import { ProductModule } from './product/product.module';
 import { Store } from './store/store';
 import { StoreModule } from './store/store.module';
 import { UsageModule } from './usage/usage.module';
+import { WelcomeModule } from './welcome/welcome.module';
 
 /** The integration: configuration, logging, store, your product and the Clicks feature modules. */
 @Module({
@@ -34,6 +35,7 @@ import { UsageModule } from './usage/usage.module';
     LaunchModule,
     UsageModule,
     HealthModule,
+    WelcomeModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: ClicksExceptionFilter }],
 })
