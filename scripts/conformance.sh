@@ -21,7 +21,8 @@ export APP_KEY_ID="$(bun -p "require('@clickscloud/integration-sdk/testing').SAM
 export APP_SIGNING_KEY="$(bun -p "require('@clickscloud/integration-sdk/testing').SAMPLE_INTEGRATION_KEY.privateKeyPem")"
 # Postgres instead of memory when DATABASE_URL is set in the environment.
 
-bun dist/main.js > /tmp/clicks-integration-template.log 2>&1 &
+LOG="$(mktemp)"
+bun dist/main.js > "$LOG" 2>&1 &
 APP_PID=$!
 trap 'kill $APP_PID 2>/dev/null || true' EXIT
 
