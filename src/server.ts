@@ -4,7 +4,7 @@ import {
   HEADER_REQUEST_IDENTITY,
   OSB_API_VERSION,
   type ClicksRequestVerifier,
-} from '@clickscloud/app-sdk';
+} from '@clickscloud/integration-sdk';
 import type { LaunchHandler } from './launch';
 import type { OsbHandlers } from './osb';
 import { osbError, ok, type Reply } from './reply';

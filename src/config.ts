@@ -8,7 +8,7 @@ const httpUrl = z
 
 const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
-  /** Public origin of this app; the catalogue's launch_url is built from it. */
+  /** Public origin of this integration; the catalogue's launch_url is built from it. */
   PUBLIC_URL: httpUrl,
   /** Where a signed-in member lands (your product's own web app). */
   APP_URL: httpUrl,

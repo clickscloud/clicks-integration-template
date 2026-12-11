@@ -1,7 +1,7 @@
 import { randomBytes } from 'crypto';
 import { createServer as createNetServer, type AddressInfo } from 'net';
-import { runConformance, FakeClicks, fakeClicksSigningKeys } from '@clickscloud/app-test-kit';
-import { SAMPLE_APP_KEY } from '@clickscloud/app-sdk/testing';
+import { runConformance, FakeClicks, fakeClicksSigningKeys } from '@clickscloud/integration-test-kit';
+import { SAMPLE_INTEGRATION_KEY } from '@clickscloud/integration-sdk/testing';
 import { createApp, type App } from './app';
 import { loadConfig } from './config';
 import { DemoProduct } from './product';
@@ -33,8 +33,8 @@ async function conformanceRun(makeStore: () => Promise<Store>) {
       APP_URL: `http://127.0.0.1:${port}`,
       CLICKS_ENVIRONMENT: 'dev',
       CLICKS_API_URL: fake.baseUrl,
-      APP_KEY_ID: SAMPLE_APP_KEY.kid,
-      APP_SIGNING_KEY: SAMPLE_APP_KEY.privateKeyPem,
+      APP_KEY_ID: SAMPLE_INTEGRATION_KEY.kid,
+      APP_SIGNING_KEY: SAMPLE_INTEGRATION_KEY.privateKeyPem,
       DATA_KEY: randomBytes(32).toString('base64'),
       ALLOW_INSECURE: 'true',
       USAGE_PUSH_INTERVAL_MINUTES: '0',

@@ -6,7 +6,7 @@ import {
   type OsbCatalog,
   type OsbPlan,
   type OsbService,
-} from '@clickscloud/app-sdk';
+} from '@clickscloud/integration-sdk';
 import type { Ajv } from 'ajv';
 import { open, seal } from './seal';
 import { createAjv } from './params';

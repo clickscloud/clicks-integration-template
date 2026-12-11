@@ -1,4 +1,4 @@
-import { InMemoryNonceStore } from '@clickscloud/app-sdk';
+import { InMemoryNonceStore } from '@clickscloud/integration-sdk';
 import type { BindingRecord, InstanceRecord, Store } from './store';
 
 const clone = <T>(v: T): T => structuredClone(v);
