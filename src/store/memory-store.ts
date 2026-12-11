@@ -1,70 +1,70 @@
-import { InMemoryNonceStore } from '@clickscloud/integration-sdk';
-import type { BindingRecord, InstanceRecord, Store } from './store';
+import { createMemoryNonceStore } from '@clickscloud/integration-sdk';
+import { type BindingRecord, type InstanceRecord, Store } from './store';
 
-const clone = <T>(v: T): T => structuredClone(v);
+const bindingKey = (instanceId: string, bindingId: string) => `${instanceId}/${bindingId}`;
 
 /** State in process memory: local runs and tests, never production. */
-export class MemoryStore implements Store {
+export class MemoryStore extends Store {
   private readonly instances = new Map<string, InstanceRecord>();
   private readonly bindings = new Map<string, BindingRecord>();
-  private readonly nonces = new InMemoryNonceStore();
+  private readonly nonces = createMemoryNonceStore();
 
+  /** @inheritDoc */
   ping(): Promise<void> {
     return Promise.resolve();
   }
 
-  claim(scope: string, nonce: string, ttlSeconds: number): Promise<boolean> {
-    return this.nonces.claim(scope, nonce, ttlSeconds);
+  /** @inheritDoc */
+  claim(namespace: string, value: string, ttlSeconds: number): Promise<boolean> {
+    return this.nonces.claim(namespace, value, ttlSeconds);
   }
 
+  /** @inheritDoc */
   getInstance(instanceId: string): Promise<InstanceRecord | null> {
-    const r = this.instances.get(instanceId);
-    return Promise.resolve(r ? clone(r) : null);
+    const record = this.instances.get(instanceId);
+    return Promise.resolve(record ? structuredClone(record) : null);
   }
 
+  /** @inheritDoc */
   insertInstance(record: InstanceRecord): Promise<boolean> {
     if (this.instances.has(record.instanceId)) return Promise.resolve(false);
-    this.instances.set(record.instanceId, clone(record));
+    this.instances.set(record.instanceId, structuredClone(record));
     return Promise.resolve(true);
   }
 
+  /** @inheritDoc */
   saveInstance(record: InstanceRecord): Promise<void> {
-    this.instances.set(record.instanceId, clone(record));
+    this.instances.set(record.instanceId, structuredClone(record));
     return Promise.resolve();
   }
 
+  /** @inheritDoc */
   listUsageInstances(since: Date): Promise<InstanceRecord[]> {
-    return Promise.resolve(
-      [...this.instances.values()]
-        .filter(
-          (r) =>
-            r.externalId &&
-            (r.status === 'active' ||
-              (r.status === 'deprovisioned' &&
-                r.deprovisionedAt !== null &&
-                r.deprovisionedAt >= since)),
-        )
-        .map(clone),
+    const included = [...this.instances.values()].filter(
+      (record) =>
+        record.externalId &&
+        (record.status === 'active' ||
+          (record.status === 'deprovisioned' && record.deprovisionedAt !== null && record.deprovisionedAt >= since)),
     );
+    return Promise.resolve(included.map((record) => structuredClone(record)));
   }
 
+  /** @inheritDoc */
   getBinding(instanceId: string, bindingId: string): Promise<BindingRecord | null> {
-    const b = this.bindings.get(`${instanceId}/${bindingId}`);
-    return Promise.resolve(b ? clone(b) : null);
+    const binding = this.bindings.get(bindingKey(instanceId, bindingId));
+    return Promise.resolve(binding ? structuredClone(binding) : null);
   }
 
+  /** @inheritDoc */
   saveBinding(binding: BindingRecord): Promise<void> {
-    this.bindings.set(`${binding.instanceId}/${binding.bindingId}`, clone(binding));
+    this.bindings.set(bindingKey(binding.instanceId, binding.bindingId), structuredClone(binding));
     return Promise.resolve();
   }
 
+  /** @inheritDoc */
   deleteBindings(instanceId: string, at: Date): Promise<void> {
-    for (const b of this.bindings.values())
-      if (b.instanceId === instanceId && !b.deletedAt) b.deletedAt = at;
-    return Promise.resolve();
-  }
-
-  close(): Promise<void> {
+    for (const binding of this.bindings.values())
+      if (binding.instanceId === instanceId && !binding.deletedAt) binding.deletedAt = at;
     return Promise.resolve();
   }
 }
