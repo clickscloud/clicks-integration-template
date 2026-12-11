@@ -6,9 +6,21 @@ const ESCAPES: Record<string, string> = {
   "'": '&#39;',
 };
 
-export const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (c) => ESCAPES[c]);
+/**
+ * Escapes text for HTML.
+ * @param value - Any text.
+ * @returns The escaped text.
+ */
+export function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ESCAPES[character] ?? character);
+}
 
-/** Only an absolute https URL is ever linked (http too when `allowHttp`). */
+/**
+ * Accepts only an absolute https URL without credentials (http too when `allowHttp`).
+ * @param value - A candidate URL.
+ * @param allowHttp - Whether http is allowed (local runs).
+ * @returns The normalised URL, or `null`.
+ */
 export function safeUrl(value: unknown, allowHttp = false): string | null {
   if (typeof value !== 'string' || value.length > 2048) return null;
   try {
@@ -20,19 +32,30 @@ export function safeUrl(value: unknown, allowHttp = false): string | null {
   }
 }
 
+/** The text of a launch page. */
 export interface PageInput {
+  /** Heading. */
   title: string;
+  /** One paragraph. */
   message: string;
   /** "Back to Clicks" target; omitted when not a safe URL. */
   backUrl?: string | null;
+  /** Brand of the "Back to" link. Default `Clicks`. */
   brandName?: string | null;
+  /** Shown in the title. Default `Example App`. */
   appName?: string;
 }
 
-/** A minimal, accessible page. Every dynamic value is escaped. */
+/**
+ * A minimal, accessible page. Every dynamic value is escaped.
+ * @param input - Title, message and back link.
+ * @param allowHttp - Whether an http back link is allowed.
+ * @returns The HTML.
+ */
 export function renderPage(input: PageInput, allowHttp = false): string {
   const back = safeUrl(input.backUrl, allowHttp);
-  const brand = escapeHtml(input.brandName?.trim() || 'Clicks');
+  const brandName = input.brandName?.trim();
+  const brand = escapeHtml(brandName === undefined || brandName === '' ? 'Clicks' : brandName);
   const link = back ? `<p><a href="${escapeHtml(back)}">Back to ${brand}</a></p>` : '';
   return `<!doctype html>
 <html lang="en">

@@ -14,13 +14,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: |
+      - name: Install
+        run: |
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
           bun install --frozen-lockfile
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: bun run build
+      - run: bun run format:check
+      - run: bun run lint
       - run: bun run typecheck
-      - run: bun run test
-      # Starts the built integration against a local fake Clicks and runs every conformance check.
+      - run: bun run knip
+      - run: bun run coverage
+      - run: bun run build
       - run: bun run conformance

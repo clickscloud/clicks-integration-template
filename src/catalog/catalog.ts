@@ -1,20 +1,24 @@
-import type { OsbCatalog } from '@clickscloud/integration-sdk';
+import type { Catalog, Meter, Plan } from '@clickscloud/integration-sdk';
 
-/** Ids never change once published; names may. Replace these with your own (uuids). */
+/** Service id. Ids never change once published; names may. Replace it with your own uuid. */
 export const SERVICE_ID = '5f0e8c1a-2b7d-4e0a-9d3f-6a1c8b2e4f10';
+/** Plan ids by plan name. Replace them with your own uuids. */
 export const PLAN_IDS = {
   starter: '0b7a3d52-6c1e-4f8a-8d2b-9e4c5a7f1b30',
   growth: '3c9e1f64-8a2d-4b7c-a5e0-1d6f2b8c9a41',
 } as const;
 
 /** Bump to roll a behaviour change out to existing tenants: Clicks sends a PATCH with it. */
-export const MAINTENANCE_VERSION = '1.0.0';
-export const MAXIMUM_POLLING_DURATION_SECONDS = 3600;
-export const APP_BINDINGS = ['storefront'] as const;
+const MAINTENANCE_VERSION = '1.0.0';
+/** How long Clicks polls an asynchronous operation before giving up. */
+const MAXIMUM_POLLING_DURATION_SECONDS = 3600;
+/** Apps a binding can be issued for. */
+const APP_BINDINGS = ['storefront'] as const;
 
 const DRAFT_07 = 'http://json-schema.org/draft-07/schema#';
 
-export const PROVISION_SCHEMA = {
+/** Parameters a merchant fills in when switching the integration on. */
+const PROVISION_SCHEMA = {
   $schema: DRAFT_07,
   type: 'object',
   properties: {
@@ -22,21 +26,22 @@ export const PROVISION_SCHEMA = {
       type: 'string',
       minLength: 1,
       maxLength: 120,
-      // Clicks prefills this from the organization.
       'x-clicks-autofill': 'org.name',
     },
   },
   additionalProperties: false,
 };
 
-export const UPDATE_SCHEMA = {
+/** Parameters that can change later. */
+const UPDATE_SCHEMA = {
   $schema: DRAFT_07,
   type: 'object',
   properties: {},
   additionalProperties: false,
 };
 
-export const BINDING_SCHEMA = {
+/** Parameters of a credentials binding. */
+const BINDING_SCHEMA = {
   $schema: DRAFT_07,
   type: 'object',
   properties: { app: { enum: [...APP_BINDINGS] } },
@@ -44,11 +49,15 @@ export const BINDING_SCHEMA = {
   additionalProperties: false,
 };
 
-const meters = [{ key: 'reviews', unit: 'reviews', aggregation: 'sum' as const }];
+const meters: Meter[] = [{ key: 'reviews', unit: 'reviews', aggregation: 'sum' }];
 
-/** Prices are not part of the catalogue: Clicks staff map each plan to a price per market. */
-export function buildCatalog(publicUrl: string): OsbCatalog {
-  const plan = (id: string, name: string, description: string) => ({
+/**
+ * The catalogue Clicks reads. Prices are not part of it: Clicks staff map each plan to a price per market.
+ * @param publicUrl - This integration's public origin; the launch URL is built from it.
+ * @returns The catalogue.
+ */
+export function buildCatalog(publicUrl: string): Catalog {
+  const plan = (id: string, name: string, description: string): Plan => ({
     id,
     name,
     description,
