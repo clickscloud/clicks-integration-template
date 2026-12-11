@@ -1,42 +1,49 @@
-# Clicks Integration template
+# Clicks integration template
 
-A starting point for a Clicks Integration: a service Clicks merchants find on the Integrations page, switch on with one click, and open with single sign-on. Clicks sells your plans and calls your API to create, change, pause and delete a workspace per merchant; you push usage back.
+A starting point for a Clicks integration: a service merchants find on the Clicks Integrations page, switch on with one click and open with single sign-on. Clicks sells your plans and calls your API to create, change, pause and delete a workspace per merchant; you push usage back.
 
-This template implements the whole contract. You replace one file, `src/product.ts`, with your own product's calls. The catalogue in `src/catalog.ts` describes your plans.
+Built on NestJS and Bun with `@clickscloud/integration-sdk`. The SDK handles the protocol: signature checks, the Open Service Broker routes, launch tokens and signed usage reports. You write your product's calls.
 
 ## Run it
 
 ```bash
-bun install          # needs a read token for @clickscloud in ~/.npmrc
+bun install            # needs a read token for @clickscloud in ~/.npmrc
 bun run build
-bun run conformance      # starts the integration and a fake Clicks, runs every check
+bun run conformance    # starts the integration and a fake Clicks, runs every check
 ```
 
-`bun run conformance` uses `@clickscloud/integration-test-kit` (`clicks-integration-test --fake-clicks`): a local Clicks with its own test keys, a JWKS and a usage endpoint. Pass extra options through, for example `bun run conformance --json`. CI runs the same command.
+`bun run conformance` runs `clicks-integration-test --fake-clicks` from `@clickscloud/integration-test-kit`. That is a local Clicks with its own test keys, a JWKS and a usage endpoint. Extra flags pass through, e.g. `bun run conformance --json`. CI runs the same command.
 
-## What is here
+`bun run dev` starts the integration from source, reading `.env` (copy `.env.example`).
 
-| File | What it does |
-|---|---|
-| `src/catalog.ts` | Your service, plans, parameter schemas and meters. Ids never change once published. |
-| `src/product.ts` | **Yours.** `Product` interface and a `DemoProduct` stand-in (in-memory). |
-| `src/osb.ts` | Provision, update, deprovision, fetch, last operation, suspend and resume, bind and unbind. |
-| `src/launch.ts` | The launch page: verifies the launch token, shows a paused page while suspended, hands the member to your integration. |
-| `src/usage.ts` | Signed usage push to Clicks, plus `POST /clicks/usage/push` to trigger one. |
-| `src/store/` | Memory store, and Postgres store (set `DATABASE_URL`). |
-| `src/server.ts` | Routes, request identity echo, signature check on every call. |
-| `Dockerfile` | A production image. |
+## Layout
 
-Signing and verifying come from `@clickscloud/integration-sdk` (signature v2, the Clicks JWKS, launch tokens, schemas, test vectors).
+| Path                | What it does                                                                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/product/`      | **Yours.** The `Product` class to implement, and `DemoProduct`, an in-memory stand-in. Swap the provider in `product.module.ts`.                    |
+| `src/catalog/`      | Your service, plans, parameter schemas and meters. Ids never change once published.                                                                 |
+| `src/osb/`          | `OsbService`: provision, update, deprovision, suspend and resume, bind and unbind against the store and your product. The SDK serves it at `/v2/*`. |
+| `src/launch/`       | `POST /clicks/launch`: verifies the launch token, shows a paused page while suspended, then hands the member to your app.                           |
+| `src/usage/`        | Collects your totals and reports them to Clicks on a schedule. `POST /clicks/usage/push` (signed) triggers a push.                                  |
+| `src/store/`        | Postgres store (set `DATABASE_URL`), or a memory store for local runs.                                                                              |
+| `src/health/`       | `GET /health` (terminus).                                                                                                                           |
+| `src/config/`       | Environment, validated with zod at boot.                                                                                                            |
+| `src/app.module.ts` | Wires it together with `ClicksIntegrationModule.forRootAsync`.                                                                                      |
+
+The app logs JSON with pino and never logs signatures, tokens or bodies. It shuts down cleanly on SIGTERM.
 
 ## Make it yours
 
-1. Replace `DemoProduct` in `src/product.ts`; every method must be safe to repeat. Refuse a plan change with `RefusedChange`, a bad request with `RefusedRequest`.
-2. Edit `src/catalog.ts`: your service name (a lowercase slug), plans, schemas and meters. Generate new uuids for the service and plan ids.
-3. Run `bun run conformance` until it is green, then register your dev URL and public key with Clicks.
+1. Implement `Product` in `src/product/`, then register your class in `product.module.ts`. Every method must be safe to repeat. Throw `RefusedChangeError` to refuse a plan change and `RefusedRequestError` to refuse a bad request.
+2. Edit `src/catalog/catalog.ts`: your service name (a lowercase slug), plans, schemas and meters. Generate new uuids for the service and plan ids.
+3. Run `bun run conformance` until it is green. Then register your dev URL and public key with Clicks.
 
 ## Configuration
 
-See `.env.example`. `CLICKS_ENVIRONMENT` and your public host go into every signature and are never read from a request. Without `DATABASE_URL` state is kept in memory (local runs only). Use a different key and `kid` for dev and production.
+See `.env.example`. `PUBLIC_URL`'s host and `CLICKS_ENVIRONMENT` go into every signature, and are never read from a request. Without `DATABASE_URL`, state is kept in memory, so use that for local runs only. Use a different key and key id for dev and production.
 
-Technical reference: the wire format is Open Service Broker API 2.17 plus the Clicks profile.
+## Checks
+
+`bun run check` runs Prettier, ESLint, type-checking, knip, the tests with coverage, the build and conformance, the same steps as CI.
+
+The wire format is Open Service Broker API 2.17 plus the Clicks profile.
