@@ -4,6 +4,7 @@ import { createServer } from 'node:net';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { testKeys } from '@clickscloud/integration-sdk/testing';
+import { vi } from 'vitest';
 
 /** A running integration for tests. */
 export interface BootedIntegration {
@@ -17,7 +18,7 @@ export interface BootedIntegration {
  * A free local port.
  * @returns The port.
  */
-export function freePort(): Promise<number> {
+function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const server = createServer();
     server.once('error', reject);
@@ -54,8 +55,9 @@ export async function bootIntegration(clicksApiUrl: string, databaseUrl?: string
   });
   if (databaseUrl) process.env.DATABASE_URL = databaseUrl;
   else delete process.env.DATABASE_URL;
-  const { AppModule } = await import('../src/app.module');
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  vi.resetModules();
+  const appModule: typeof import('../src/app.module.js') = await import('../src/app.module.js');
+  const moduleRef = await Test.createTestingModule({ imports: [appModule.AppModule] }).compile();
   const app = moduleRef.createNestApplication({ rawBody: true, logger: false });
   app.enableShutdownHooks();
   await app.listen(port, '127.0.0.1');

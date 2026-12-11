@@ -25,14 +25,13 @@ async function conformance(databaseUrl?: string) {
 describe('conformance against the fake Clicks', () => {
   it('passes with the memory store', async () => {
     const results = await conformance();
-    expect(results.filter((result) => !result.ok)).toEqual([]);
-    expect(results.filter((result) => result.skipped)).toEqual([]);
+    expect(results.filter((result) => result.status !== 'passed')).toEqual([]);
   });
 
   const databaseUrl = process.env.TEST_DATABASE_URL;
   it.skipIf(!databaseUrl)('passes with the Postgres store', async () => {
     const results = await conformance(databaseUrl);
-    expect(results.filter((result) => !result.ok)).toEqual([]);
+    expect(results.filter((result) => result.status === 'failed')).toEqual([]);
   });
 });
 

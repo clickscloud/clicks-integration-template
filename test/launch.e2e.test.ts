@@ -22,8 +22,13 @@ describe('launch and usage, end to end', () => {
   let integration: BootedIntegration;
   const instanceId = randomUUID();
 
+  const clicksKey = () => {
+    const [key] = fake.signingKeys;
+    if (!key) throw new Error('the fake Clicks has no signing key');
+    return key;
+  };
   const osb = (path: string, method: string, json?: unknown) =>
-    fetch(signTestRequest({ url: `${integration.baseUrl}${path}`, method, json, key: fake.signingKeys[0] }));
+    fetch(signTestRequest({ url: `${integration.baseUrl}${path}`, method, json, key: clicksKey() }));
   const launch = (token: string) =>
     fetch(`${integration.baseUrl}/clicks/launch`, {
       method: 'POST',
@@ -34,7 +39,7 @@ describe('launch and usage, end to end', () => {
   const token = () =>
     mintTestLaunchToken({
       issuer: fake.issuer,
-      key: fake.signingKeys[0],
+      key: clicksKey(),
       subject: {
         instance_id: instanceId,
         organization_id: 'org-e2e',
