@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
-import { ClicksExceptionFilter, ClicksIntegrationModule } from '@clickscloud/integration-sdk/nestjs';
+import { ClicksExceptionFilter, ClicksIntegrationModule } from '@clickscloud/integration-sdk-nestjs';
 import { LoggerModule } from 'nestjs-pino';
 import { CATALOG, CatalogModule } from './catalog/catalog.module';
 import { AppConfig } from './config/app-config';
