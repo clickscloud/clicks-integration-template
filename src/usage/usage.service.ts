@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { type Catalog, ClicksApiError, type UsageReport, usageReport } from '@clickscloud/integration-sdk';
-import { ClicksIntegrationService } from '@clickscloud/integration-sdk/nestjs';
+import { ClicksIntegrationService } from '@clickscloud/integration-sdk-nestjs';
 import { CATALOG } from '../catalog/catalog.module';
 import { Product } from '../product/product';
 import { Store } from '../store/store';

@@ -1,5 +1,5 @@
 import { importSigningKey, type Catalog } from '@clickscloud/integration-sdk';
-import type { ClicksIntegrationModuleOptions } from '@clickscloud/integration-sdk/nestjs';
+import type { ClicksIntegrationModuleOptions } from '@clickscloud/integration-sdk-nestjs';
 import type { AppConfig } from '../config/app-config';
 import type { Store } from '../store/store';
 
