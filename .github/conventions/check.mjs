@@ -142,7 +142,7 @@ function eslintConfig(typescript) {
             rules: {
                 'conventions/jsdoc-only': 'error',
                 '@typescript-eslint/no-explicit-any': 'error',
-                'no-console': 'error',
+                'no-console': ['error', { allow: ['warn', 'error'] }],
                 'no-restricted-syntax': ['error', ...skippedTests],
             },
         },
