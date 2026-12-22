@@ -8,10 +8,10 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const TITLE_LIMIT = 60;
 const BODY_LINE_LIMIT = 2;
@@ -77,7 +77,7 @@ async function checkCommits(level) {
 async function addedLinesByFile() {
     const files = new Map();
     for (const { filename, status, patch } of await githubList(`pulls/${pullRequestNumber}/files`)) {
-        if (status === 'removed' || GENERATED_PATH.test(filename) || !existsSync(filename)) continue;
+        if (status === 'removed' || GENERATED_PATH.test(filename)) continue;
         const added = new Set();
         let lineNumber = 0;
         for (const text of patch?.split('\n') ?? []) {
@@ -89,6 +89,22 @@ async function addedLinesByFile() {
         if (added.size) files.set(filename, added);
     }
     return files;
+}
+
+/** Copies each changed file, as the pull request head has it, into a scratch directory. */
+function materialiseHead(headSha, paths) {
+    const directory = join(process.env.RUNNER_TEMP ?? tmpdir(), 'conventions-head');
+    rmSync(directory, { recursive: true, force: true });
+    execFileSync('git', ['fetch', '--quiet', '--no-tags', '--depth=1', 'origin', headSha], { stdio: 'inherit' });
+    const contents = new Map();
+    for (const path of paths) {
+        if (!SCRIPT_FILE.test(path) && !path.endsWith('.py')) continue;
+        const content = execFileSync('git', ['show', `${headSha}:${path}`], { encoding: 'utf8', maxBuffer: 1 << 26 });
+        mkdirSync(dirname(join(directory, path)), { recursive: true });
+        writeFileSync(join(directory, path), content);
+        contents.set(path, content);
+    }
+    return { directory, contents };
 }
 
 const jsdocCommentsOnly = {
@@ -133,7 +149,7 @@ function eslintConfig(typescript) {
     ];
 }
 
-async function lintScripts(files, level) {
+async function lintScripts(files, head, level) {
     const paths = [...files.keys()].filter((path) => SCRIPT_FILE.test(path));
     if (!paths.length) return;
     const toolDirectory = join(process.env.RUNNER_TEMP ?? tmpdir(), 'conventions-eslint');
@@ -146,7 +162,7 @@ async function lintScripts(files, level) {
     const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: eslintConfig(load('typescript-eslint')), ignore: false });
     const ownRules = ['conventions/jsdoc-only', '@typescript-eslint/no-explicit-any', 'no-console', 'no-restricted-syntax'];
     for (const path of paths) {
-        const [result] = await eslint.lintText(readFileSync(path, 'utf8'), { filePath: path });
+        const [result] = await eslint.lintText(head.contents.get(path), { filePath: path });
         for (const message of result?.messages ?? []) {
             if (message.fatal) report('warning', `Not linted: ${message.message}`, path, message.line ?? 1);
             if (!ownRules.includes(message.ruleId)) continue;
@@ -177,13 +193,13 @@ async function installRuff() {
     return join(directory, 'ruff');
 }
 
-async function lintPython(files, level) {
+async function lintPython(files, head, level) {
     const paths = [...files.keys()].filter((path) => path.endsWith('.py'));
     if (!paths.length) return;
     const output = execFileSync(
         await installRuff(),
         ['check', '--isolated', '--no-cache', '--exit-zero', '--output-format=json', '--select=T201,T203,E722,ERA001', '--', ...paths],
-        { encoding: 'utf8', maxBuffer: 1 << 26 },
+        { encoding: 'utf8', maxBuffer: 1 << 26, cwd: head.directory },
     );
     for (const { filename, location, code, message } of JSON.parse(output)) {
         const path = paths.find((candidate) => filename.endsWith(`/${candidate}`));
@@ -195,14 +211,16 @@ async function lintPython(files, level) {
 const pullRequest = await github(`pulls/${pullRequestNumber}`);
 if (pullRequest.user.type !== 'Bot') {
     checkDescription(pullRequest);
-    const isPromotion = pullRequest.head.repo?.full_name === repository && LONG_LIVED_BRANCHES.includes(pullRequest.head.ref);
+    const { ref } = pullRequest.head;
+    const isPromotion = pullRequest.head.repo?.full_name === repository && (LONG_LIVED_BRANCHES.includes(ref) || ref.startsWith('sync/'));
     if (!isPromotion) {
         const strict = process.env.CONVENTIONS_STRICT !== 'false' && pullRequest.base.ref !== 'production';
         const level = strict ? 'error' : 'warning';
         await checkCommits(level);
         const files = await addedLinesByFile();
-        await lintScripts(files, level);
-        await lintPython(files, level);
+        const head = materialiseHead(pullRequest.head.sha, [...files.keys()]);
+        await lintScripts(files, head, level);
+        await lintPython(files, head, level);
     }
 }
 if (failureCount) {
