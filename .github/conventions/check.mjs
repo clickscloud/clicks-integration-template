@@ -21,11 +21,16 @@ import { fileURLToPath } from 'node:url';
 
 const TITLE_LIMIT = 60;
 const BODY_LINE_LIMIT = 2;
+const CONVENTIONAL_TITLE = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|release|promote|deploy|hotfix)(\([^()]+\))?!?: \S/i;
+/** The title clicks' production image build sends until its `deploy:` title reaches the production branch. */
+const GENERATED_DEPLOY_TITLE = /^Run clicks-core [0-9a-f]{7} on prod$/;
 const PAGE_SIZE = 100;
 const GIT_OUTPUT_LIMIT = 1 << 28;
 const CHECKER_SOURCE_REPOSITORY = 'clickscloud/clicks';
 const ESLINT_PACKAGES = ['eslint@9.39.1', 'typescript-eslint@8.46.4'];
 const RUFF_VERSION = '0.14.5';
+const WORKFLOW_FILE = /^\.github\/workflows\/[^/]+\.ya?ml$/;
+const HOSTED_RUNNER = /\b(ubuntu|windows|macos)-(latest|slim|\d+)/i;
 const LONG_LIVED_BRANCHES = ['main', 'master', 'development', 'production'];
 const ATTRIBUTION = /generated with \[?claude|co-authored-by:|claude\.ai\/code/i;
 const SCRIPT_FILE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
@@ -77,9 +82,17 @@ async function githubList(path) {
     }
 }
 
+/** True when the title reads `type(scope): subject`. */
+export function isConventionalTitle(title) {
+    return CONVENTIONAL_TITLE.test(title) || GENERATED_DEPLOY_TITLE.test(title);
+}
+
 function checkDescription(pullRequest) {
     const titleLength = [...pullRequest.title].length;
     if (titleLength > TITLE_LIMIT) report('error', `PR title is ${titleLength} characters; the limit is ${TITLE_LIMIT}.`);
+    if (!isConventionalTitle(pullRequest.title)) {
+        report('error', 'PR title is not conventional; use "type(scope): subject", for example "fix(cart): keep the saved quantity".');
+    }
     const body = pullRequest.body ?? '';
     const bodyLines = body.split('\n').filter((text) => text.trim()).length;
     if (bodyLines > BODY_LINE_LIMIT) report('error', `PR description is ${bodyLines} lines; keep it empty or at most ${BODY_LINE_LIMIT}.`);
@@ -264,6 +277,28 @@ async function lintScripts(files, head, level) {
     }
 }
 
+/** Line numbers of a workflow that name a GitHub-hosted runner, comment lines aside. */
+export function hostedRunnerLines(content) {
+    return content.split('\n').flatMap((text, index) => {
+        const isComment = text.trim().startsWith('#');
+        if (isComment || !HOSTED_RUNNER.test(text)) {
+            return [];
+        }
+        return [index + 1];
+    });
+}
+
+/** Fails on production and forks too: hosted minutes are billed whatever the branch. */
+function lintHostedRunners(files, headSha) {
+    [...files]
+        .filter(([path]) => WORKFLOW_FILE.test(path))
+        .forEach(([path, addedLines]) => {
+            hostedRunnerLines(git('show', `${headSha}:${path}`))
+                .filter((line) => addedLines.has(line))
+                .forEach((line) => report('error', 'GitHub-hosted runners are not allowed; use a self-hosted label.', path, line));
+        });
+}
+
 /** Reordering is done by dragging (SortableList in Clicks UI), never with up and down buttons. */
 function lintReorderArrows(files, head, level) {
     for (const [path, content] of head.contents) {
@@ -339,6 +374,7 @@ async function main() {
         await lintScripts(files, head, level);
         await lintPython(files, head, level);
         lintReorderArrows(files, head, level);
+        lintHostedRunners(files, pullRequest.head.sha);
         if (lacksBrowserTest([...files.keys()])) report('warning', 'Components changed without a Playwright spec; add or update one under e2e/.');
     }
     if (failureCount) {
