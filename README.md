@@ -2,19 +2,23 @@
 
 A starting point for a Clicks integration: a service merchants find on the Clicks Integrations page, switch on with one click and open with single sign-on. Clicks sells your plans and calls your API to create, change, pause and delete a workspace per merchant; you push usage back.
 
-Built on NestJS and Bun with `@clickscloud/integration-sdk`. The SDK handles the protocol: signature checks, the Open Service Broker routes, launch tokens and signed usage reports. You write your product's calls.
+Built on NestJS and Bun with [`@clickscloud/integration-sdk`](https://github.com/clickscloud/integration-sdk). The SDK handles the protocol: signature checks, the Open Service Broker routes, launch tokens and signed usage reports. You write your product's calls. The wire format is Open Service Broker API 2.17 plus the Clicks profile.
 
-## Run it
+Developer docs: https://developers.dev.clickscloud.tech (sign-in required)
+
+## Quick start
+
+Needs Bun 1.3 or newer and Node 22 or newer. A read token for the Clicks npm registry in your user `~/.npmrc`, as `//npm.dev.clickscloud.tech/:_authToken=...`. Never commit it.
 
 ```bash
-bun install            # needs an npm.dev.clickscloud.tech read token in ~/.npmrc
+bun install
 bun run build
 bun run conformance    # starts the integration and a fake Clicks, runs every check
 ```
 
-`bun run conformance` runs `clicks-integration-test --fake-clicks` from `@clickscloud/integration-test-kit`. That is a local Clicks with its own test keys, a JWKS and a usage endpoint. Extra flags pass through, e.g. `bun run conformance --json`. CI runs the same command.
+`bun run conformance` runs `clicks-integration-test --fake-clicks` from `@clickscloud/integration-test-kit`: a local Clicks with its own test keys, a JWKS and a usage endpoint. Extra flags pass through, for example `bun run conformance --json`. CI runs the same command. It uses ports 31800 (integration, `APP_PORT` to change) and 31900 (fake Clicks, `FAKE_PORT` to change).
 
-`bun run dev` starts the integration from source, reading `.env` (copy `.env.example`).
+`bun run dev` starts the integration from source, reading `.env` (copy `.env.example`). It listens on `PORT` (31800 in the example).
 
 ## Layout
 
@@ -39,12 +43,39 @@ The app logs JSON with pino and never logs signatures, tokens or bodies. It shut
 2. Edit `src/catalog/catalog.ts`: your service name (a lowercase slug), plans, schemas and meters. Generate new uuids for the service and plan ids.
 3. Run `bun run conformance` until it is green. Then register your dev URL and public key with Clicks.
 
-## Configuration
+## Scripts
 
-See `.env.example`. `PUBLIC_URL`'s host and `CLICKS_ENVIRONMENT` go into every signature, and are never read from a request. Without `DATABASE_URL`, state is kept in memory, so use that for local runs only. Use a different key and key id for dev and production.
+| Command                                             | Does                                                                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `bun run dev`                                       | Run from source with reload, reading `.env`                                                             |
+| `bun run build`                                     | Compile to `dist/`                                                                                      |
+| `bun run start`                                     | Run the build                                                                                           |
+| `bun run test` / `bun run coverage`                 | Vitest, without or with coverage                                                                        |
+| `bun run typecheck`, `bun run lint`, `bun run knip` | Static checks                                                                                           |
+| `bun run format` / `bun run format:check`           | Prettier write or check                                                                                 |
+| `bun run conformance`                               | Conformance run against a fake Clicks                                                                   |
+| `bun run check`                                     | Prettier, ESLint, type-checking, knip, tests with coverage, build and conformance, the same steps as CI |
 
-## Checks
+## Environment variables
 
-`bun run check` runs Prettier, ESLint, type-checking, knip, the tests with coverage, the build and conformance, the same steps as CI.
+Validated at boot by `src/config/env.schema.ts`; `.env.example` has a local set.
 
-The wire format is Open Service Broker API 2.17 plus the Clicks profile.
+Required: `PUBLIC_URL`, `APP_URL`, `CLICKS_ENVIRONMENT`, `CLICKS_API_URL`, `APP_KEY_ID`, `APP_SIGNING_KEY`, `DATA_KEY`.
+
+Optional: `PORT`, `APP_SLUG`, `CLICKS_ISSUER`, `CLICKS_CALLBACK_HOST`, `DATABASE_URL`, `USAGE_PUSH_INTERVAL_MINUTES`, `ALLOW_INSECURE`, `LOG_LEVEL`.
+
+`PUBLIC_URL`'s host and `CLICKS_ENVIRONMENT` go into every signature, and are never read from a request. Without `DATABASE_URL`, state is kept in memory, so use that for local runs only. Use a different key and key id for dev and production.
+
+## Deploy
+
+This repository publishes and deploys nothing. CI checks every pull request and push to `main`; a copy of the template is deployed by its owner from the `Dockerfile`:
+
+```bash
+docker build --secret id=npmrc,src=$HOME/.npmrc -t my-clicks-integration .
+```
+
+The image listens on port 8080 and has a health check on `GET /health`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
