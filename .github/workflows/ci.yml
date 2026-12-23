@@ -16,10 +16,10 @@ jobs:
           node-version: 24
       - name: Install
         run: |
-          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
+          echo "//npm.dev.clickscloud.tech/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
           bun install --frozen-lockfile
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_CLICKSCLOUD_TOKEN }}
       - run: bun run format:check
       - run: bun run lint
       - run: bun run typecheck
