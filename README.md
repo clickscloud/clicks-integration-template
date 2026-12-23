@@ -7,7 +7,7 @@ Built on NestJS and Bun with `@clickscloud/integration-sdk`. The SDK handles the
 ## Run it
 
 ```bash
-bun install            # needs a read token for @clickscloud in ~/.npmrc
+bun install            # needs an npm.dev.clickscloud.tech read token in ~/.npmrc
 bun run build
 bun run conformance    # starts the integration and a fake Clicks, runs every check
 ```
