@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # docker build --secret id=npmrc,src=$HOME/.npmrc -t my-clicks-integration .
-# The npmrc secret (a GitHub Packages read token for @clickscloud) is mounted for the install only.
+# The npmrc secret (a Clicks npm registry read token for @clickscloud) is mounted for the install only.
 ARG BUN_IMAGE=oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b
 
 FROM ${BUN_IMAGE} AS build
