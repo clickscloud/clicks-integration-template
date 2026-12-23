@@ -290,16 +290,13 @@ export function hostedRunnerLines(content) {
 
 /** Fails on production and forks too: hosted minutes are billed whatever the branch. */
 function lintHostedRunners(files, headSha) {
-    for (const [path, addedLines] of files) {
-        if (!WORKFLOW_FILE.test(path)) {
-            continue;
-        }
-        for (const line of hostedRunnerLines(git('show', `${headSha}:${path}`))) {
-            if (addedLines.has(line)) {
-                report('error', 'GitHub-hosted runners are not allowed; use a self-hosted label.', path, line);
-            }
-        }
-    }
+    [...files]
+        .filter(([path]) => WORKFLOW_FILE.test(path))
+        .forEach(([path, addedLines]) => {
+            hostedRunnerLines(git('show', `${headSha}:${path}`))
+                .filter((line) => addedLines.has(line))
+                .forEach((line) => report('error', 'GitHub-hosted runners are not allowed; use a self-hosted label.', path, line));
+        });
 }
 
 /** Reordering is done by dragging (SortableList in Clicks UI), never with up and down buttons. */
