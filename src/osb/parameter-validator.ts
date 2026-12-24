@@ -10,6 +10,7 @@ export type ParameterKind = 'create' | 'update' | 'binding';
 @Injectable()
 export class ParameterValidator {
   private readonly ajv = new Ajv({ allErrors: false, strict: true });
+
   private readonly compiled = new Map<string, ValidateFunction>();
 
   constructor() {

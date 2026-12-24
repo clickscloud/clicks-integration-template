@@ -16,11 +16,11 @@ import {
   type SetStateInput,
   type UpdateInput,
 } from '@clickscloud/integration-sdk';
-import { CATALOG } from '../catalog/catalog.module';
-import { AppConfig } from '../config/app-config';
-import { Product, RefusedChangeError, RefusedRequestError } from '../product/product';
-import type { BindingRecord, InstanceRecord } from '../store/store';
-import { Store } from '../store/store';
+import { CATALOG } from '../catalog';
+import { AppConfig } from '../config';
+import { Product, RefusedChangeError, RefusedRequestError } from '../product';
+import type { BindingRecord, InstanceRecord } from '../store';
+import { Store } from '../store';
 import { fingerprint } from './fingerprint';
 import { ParameterValidator } from './parameter-validator';
 import { open, seal } from './seal';
@@ -49,6 +49,39 @@ function conflict(what: string): OsbError {
     status: 409,
     error: 'Conflict',
     description: `This ${what} id exists with different attributes`,
+  });
+}
+
+/**
+ * The provision response for a stored instance.
+ * @param record
+ */
+function provisionBody(record: InstanceRecord): ProvisionResponse & Pick<Instance, 'maintenance_info'> {
+  return {
+    ...(record.maintenanceVersion ? { maintenance_info: { version: record.maintenanceVersion } } : {}),
+    metadata: {
+      attributes: {
+        external_id: record.externalId,
+        clicks_state: record.clicksState,
+        ...(record.suspendReason ? { suspend_reason: record.suspendReason } : {}),
+      },
+    },
+  };
+}
+
+/**
+ * Answers a repeated provision from the stored instance.
+ * @param existing - The stored instance.
+ * @param provisionHash - Fingerprint of the repeated request.
+ * @returns The stored response, or a thrown conflict.
+ */
+function repeatProvision(existing: InstanceRecord, provisionHash: string): OsbReply<ProvisionResponse> {
+  if (existing.provisionHash !== provisionHash || existing.status === 'deprovisioned') throw conflict('instance');
+  if (existing.status === 'active') return ok(provisionBody(existing));
+  throw new OsbError({
+    status: 409,
+    error: 'Conflict',
+    description: 'Provisioning did not complete; deprovision and retry',
   });
 }
 
@@ -87,7 +120,7 @@ export class OsbService implements OsbHandlers {
       adopt: request.context.adopt_external_id ?? null,
     });
     const existing = await this.store.getInstance(instanceId);
-    if (existing) return this.repeatProvision(existing, provisionHash);
+    if (existing) return repeatProvision(existing, provisionHash);
 
     const now = new Date();
     const record: InstanceRecord = {
@@ -110,7 +143,7 @@ export class OsbService implements OsbHandlers {
     if (!(await this.store.insertInstance(record))) {
       const raced = await this.store.getInstance(instanceId);
       if (!raced) throw new OsbError({ status: 409, error: 'Conflict', description: 'Provisioning raced; retry' });
-      return this.repeatProvision(raced, provisionHash);
+      return repeatProvision(raced, provisionHash);
     }
 
     try {
@@ -122,7 +155,7 @@ export class OsbService implements OsbHandlers {
         adoptExternalId: request.context.adopt_external_id,
       });
       await this.store.saveInstance({ ...record, externalId, status: 'active', updatedAt: new Date() });
-      return ok(this.provisionBody({ ...record, externalId, status: 'active' }), 201);
+      return ok(provisionBody({ ...record, externalId, status: 'active' }), 201);
     } catch (error) {
       await this.store.saveInstance({ ...record, status: 'failed', updatedAt: new Date() });
       if (error instanceof RefusedRequestError)
@@ -140,7 +173,7 @@ export class OsbService implements OsbHandlers {
       service_id: record.serviceId,
       plan_id: record.planId,
       parameters: record.parameters,
-      ...this.provisionBody(record),
+      ...provisionBody(record),
     };
   }
 
@@ -182,7 +215,7 @@ export class OsbService implements OsbHandlers {
       updatedAt: new Date(),
     };
     await this.store.saveInstance(updated);
-    return ok(this.provisionBody(updated));
+    return ok(provisionBody(updated));
   }
 
   /** @inheritDoc */
@@ -271,29 +304,6 @@ export class OsbService implements OsbHandlers {
   private validate(plan: Plan, kind: 'create' | 'update' | 'binding', parameters: unknown): void {
     const problem = this.parameters.validate(plan, kind, parameters);
     if (problem) throw badRequest(problem);
-  }
-
-  private repeatProvision(existing: InstanceRecord, provisionHash: string): OsbReply<ProvisionResponse> {
-    if (existing.provisionHash !== provisionHash || existing.status === 'deprovisioned') throw conflict('instance');
-    if (existing.status === 'active') return ok(this.provisionBody(existing));
-    throw new OsbError({
-      status: 409,
-      error: 'Conflict',
-      description: 'Provisioning did not complete; deprovision and retry',
-    });
-  }
-
-  private provisionBody(record: InstanceRecord): ProvisionResponse & Pick<Instance, 'maintenance_info'> {
-    return {
-      ...(record.maintenanceVersion ? { maintenance_info: { version: record.maintenanceVersion } } : {}),
-      metadata: {
-        attributes: {
-          external_id: record.externalId,
-          clicks_state: record.clicksState,
-          ...(record.suspendReason ? { suspend_reason: record.suspendReason } : {}),
-        },
-      },
-    };
   }
 
   private openCredentials(binding: BindingRecord): Record<string, unknown> {

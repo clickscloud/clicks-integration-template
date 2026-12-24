@@ -1,26 +1,11 @@
-import { Global, Inject, Injectable, Logger, Module, type OnApplicationShutdown } from '@nestjs/common';
+import { Global, Logger, Module } from '@nestjs/common';
 import { Pool } from 'pg';
-import { AppConfig } from '../config/app-config';
+import { AppConfig } from '../config';
 import { MemoryStore } from './memory-store';
+import { PG_POOL } from './pg-pool';
 import { PgStore } from './pg-store';
+import { PoolShutdown } from './pool-shutdown';
 import { Store } from './store';
-
-/** Injection token of the `pg` pool, or `null` without `DATABASE_URL`. */
-const PG_POOL = Symbol('PG_POOL');
-
-/** Closes the pool when the app shuts down. */
-@Injectable()
-class PoolShutdown implements OnApplicationShutdown {
-  /**
-   * @param pool - The pool, if any.
-   */
-  constructor(@Inject(PG_POOL) private readonly pool: Pool | null) {}
-
-  /** Ends the pool. */
-  async onApplicationShutdown(): Promise<void> {
-    await this.pool?.end();
-  }
-}
 
 /** Provides {@link Store}: Postgres with `DATABASE_URL`, memory without it. */
 @Global()
@@ -30,7 +15,9 @@ class PoolShutdown implements OnApplicationShutdown {
       provide: PG_POOL,
       inject: [AppConfig],
       useFactory: (config: AppConfig): Pool | null => {
-        if (!config.databaseUrl) return null;
+        if (!config.databaseUrl) {
+          return null;
+        }
         const pool = new Pool({ connectionString: config.databaseUrl, max: 10 });
         const logger = new Logger('PgPool');
         pool.on('error', (error) => {

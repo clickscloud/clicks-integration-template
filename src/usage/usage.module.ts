@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { CatalogModule } from '../catalog/catalog.module';
+import { CatalogModule } from '../catalog';
 import { UsageController } from './usage.controller';
 import { UsageScheduler } from './usage.scheduler';
 import { USAGE_CLOCK, UsageService } from './usage.service';

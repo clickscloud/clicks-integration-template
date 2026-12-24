@@ -1,15 +1,5 @@
 import type { ClicksContext } from '@clickscloud/integration-sdk';
 
-/** Throw from {@link Product.changePlan} to refuse a plan change; Clicks gets a 422 and nothing is applied. */
-export class RefusedChangeError extends Error {
-  override readonly name = 'RefusedChangeError';
-}
-
-/** Throw from {@link Product.createTenant} to refuse a request; the merchant sees the message (400). */
-export class RefusedRequestError extends Error {
-  override readonly name = 'RefusedRequestError';
-}
-
 /** What a new tenant is created from. */
 export interface TenantInput {
   /** The Clicks instance id. */

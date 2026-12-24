@@ -1,9 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { LaunchClaims } from '@clickscloud/integration-sdk';
 import { ClicksIntegrationService } from '@clickscloud/integration-sdk-nestjs';
-import { AppConfig } from '../config/app-config';
-import { Product } from '../product/product';
-import { Store } from '../store/store';
+import { AppConfig } from '../config';
+import { Product } from '../product';
+import { Store } from '../store';
 import { type PageInput, renderPage, safeUrl } from './launch-page';
 
 /** Security headers of every launch page. */

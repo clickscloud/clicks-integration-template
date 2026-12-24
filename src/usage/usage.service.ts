@@ -1,10 +1,10 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { type Catalog, ClicksApiError, type UsageReport, usageReport } from '@clickscloud/integration-sdk';
 import { ClicksIntegrationService } from '@clickscloud/integration-sdk-nestjs';
-import { CATALOG } from '../catalog/catalog.module';
-import { Product } from '../product/product';
-import { Store } from '../store/store';
-import type { InstanceRecord } from '../store/store';
+import { CATALOG } from '../catalog';
+import { Product } from '../product';
+import { Store } from '../store';
+import type { InstanceRecord } from '../store';
 
 const HOUR_MS = 3_600_000;
 const PREVIOUS_MONTH_WINDOW_MS = 48 * HOUR_MS;
@@ -34,6 +34,7 @@ export const USAGE_CLOCK = Symbol('USAGE_CLOCK');
 @Injectable()
 export class UsageService {
   private readonly logger = new Logger(UsageService.name);
+
   private running: Promise<PushSummary> | null = null;
 
   /**
@@ -67,15 +68,19 @@ export class UsageService {
     const instances = await this.store.listUsageInstances(new Date(now.getTime() - DEPROVISIONED_WINDOW_MS));
     const summary: PushSummary = { sent: 0, accepted: 0, rejected: 0, failed: 0 };
     const reports: UsageReport[] = [];
+    // eslint-disable-next-line no-restricted-syntax -- instances are read one at a time to spare the product API
     for (const instance of instances) {
       try {
+        // eslint-disable-next-line no-await-in-loop -- see above
         reports.push(...(await this.reportsFor(instance, now)));
       } catch {
-        summary.failed++;
+        summary.failed += 1;
         this.logger.warn({ instanceId: instance.instanceId }, 'usage totals unavailable');
       }
     }
-    if (reports.length) await this.send(reports, summary);
+    if (reports.length) {
+      await this.send(reports, summary);
+    }
     this.logger.log(summary, 'usage pushed');
     return summary;
   }
@@ -104,16 +109,20 @@ export class UsageService {
   }
 
   private async send(reports: UsageReport[], summary: PushSummary): Promise<void> {
+    /* eslint-disable no-param-reassign -- fills in the run's summary */
     summary.sent = reports.length;
     try {
       const outcome = await this.integration.usage.report(reports);
       summary.accepted = outcome.accepted;
       summary.rejected = outcome.rejected;
-      for (const result of outcome.results.filter((item) => item.status === 'rejected'))
-        this.logger.warn(
-          { instanceId: result.instance_id, meter: result.meter, reason: result.reason },
-          'usage rejected',
-        );
+      outcome.results
+        .filter((item) => item.status === 'rejected')
+        .forEach((result) => {
+          this.logger.warn(
+            { instanceId: result.instance_id, meter: result.meter, reason: result.reason },
+            'usage rejected',
+          );
+        });
     } catch (error) {
       summary.failed += reports.length;
       const status = ClicksApiError.isInstance(error) ? error.status : undefined;
@@ -122,5 +131,6 @@ export class UsageService {
         'usage push failed',
       );
     }
+    /* eslint-enable no-param-reassign */
   }
 }

@@ -1,11 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { OsbError, type Plan, type ProvisionRequest } from '@clickscloud/integration-sdk';
-import { buildCatalog, PLAN_IDS, SERVICE_ID } from '../catalog/catalog';
-import type { AppConfig } from '../config/app-config';
-import { DemoProduct } from '../product/demo-product';
-import { RefusedChangeError, RefusedRequestError } from '../product/product';
-import { MemoryStore } from '../store/memory-store';
+import { buildCatalog, PLAN_IDS, SERVICE_ID } from '../catalog';
+import type { AppConfig } from '../config';
+import { DemoProduct, RefusedChangeError, RefusedRequestError } from '../product';
+import { MemoryStore } from '../store';
 import { OsbService } from './osb.service';
 import { ParameterValidator } from './parameter-validator';
 

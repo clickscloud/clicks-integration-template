@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCatalog } from '../catalog/catalog';
+import { buildCatalog } from '../catalog';
 import { ParameterValidator } from './parameter-validator';
 
 const [plan] = buildCatalog('https://app.example.com').services[0]?.plans ?? [];

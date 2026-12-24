@@ -1,7 +1,7 @@
 import { importSigningKey, type Catalog } from '@clickscloud/integration-sdk';
 import type { ClicksIntegrationModuleOptions } from '@clickscloud/integration-sdk-nestjs';
-import type { AppConfig } from '../config/app-config';
-import type { Store } from '../store/store';
+import type { AppConfig } from '../config';
+import type { Store } from '../store';
 
 /**
  * The SDK options from the configuration. Requests are verified against `PUBLIC_URL`'s host and

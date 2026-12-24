@@ -1,7 +1,6 @@
 import { Controller, Get, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
-import { renderPage } from '../launch/launch-page';
-import { PAGE_HEADERS } from '../launch/launch.service';
+import { renderPage, PAGE_HEADERS } from '../launch';
 
 const MAX_TENANT_LENGTH = 64;
 

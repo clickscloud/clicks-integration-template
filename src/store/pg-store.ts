@@ -163,8 +163,10 @@ export class PgStore extends Store {
 
   /** @inheritDoc */
   async claim(namespace: string, value: string, ttlSeconds: number): Promise<boolean> {
-    if (++this.claims % PURGE_EVERY_CLAIMS === 0)
+    this.claims += 1;
+    if (this.claims % PURGE_EVERY_CLAIMS === 0) {
       await this.pool.query(`DELETE FROM ${SCHEMA}.nonces WHERE expires_at <= now()`);
+    }
     const result = await this.pool.query(
       `INSERT INTO ${SCHEMA}.nonces (scope, nonce, expires_at)
        VALUES ($1, $2, now() + make_interval(secs => $3))

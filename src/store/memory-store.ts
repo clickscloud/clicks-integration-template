@@ -6,7 +6,9 @@ const bindingKey = (instanceId: string, bindingId: string) => `${instanceId}/${b
 /** State in process memory: local runs and tests, never production. */
 export class MemoryStore extends Store {
   private readonly instances = new Map<string, InstanceRecord>();
+
   private readonly bindings = new Map<string, BindingRecord>();
+
   private readonly nonces = createMemoryNonceStore();
 
   /** @inheritDoc */
@@ -63,8 +65,11 @@ export class MemoryStore extends Store {
 
   /** @inheritDoc */
   deleteBindings(instanceId: string, at: Date): Promise<void> {
-    for (const binding of this.bindings.values())
-      if (binding.instanceId === instanceId && !binding.deletedAt) binding.deletedAt = at;
+    this.bindings.forEach((binding, key) => {
+      if (binding.instanceId === instanceId && !binding.deletedAt) {
+        this.bindings.set(key, { ...binding, deletedAt: at });
+      }
+    });
     return Promise.resolve();
   }
 }
