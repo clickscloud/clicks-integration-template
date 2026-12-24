@@ -5,8 +5,8 @@
     "": {
       "name": "clicks-integration-template",
       "dependencies": {
-        "@clickscloud/integration-sdk": "^3.0.0",
-        "@clickscloud/integration-sdk-nestjs": "^3.0.0",
+        "@clickscloud/integration-sdk": "^3.0.1",
+        "@clickscloud/integration-sdk-nestjs": "^3.0.1",
         "@nestjs/common": "^12.6.3",
         "@nestjs/config": "^12.1.1",
         "@nestjs/core": "^12.6.3",
@@ -24,7 +24,7 @@
         "zod": "^4.6.7",
       },
       "devDependencies": {
-        "@clickscloud/integration-test-kit": "^3.0.0",
+        "@clickscloud/integration-test-kit": "^3.0.1",
         "@eslint/js": "^10.0.0",
         "@nestjs/testing": "^12.6.3",
         "@swc/core": "^1.16.30",
@@ -60,11 +60,11 @@
 
     "@cacheable/utils": ["@cacheable/utils@2.5.0", "", { "dependencies": { "hashery": "^1.5.1", "keyv": "^5.6.0" } }, "sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA=="],
 
-    "@clickscloud/integration-sdk": ["@clickscloud/integration-sdk@3.0.0", "https://npm.dev.clickscloud.tech/@clickscloud/integration-sdk/-/integration-sdk-3.0.0.tgz", { "dependencies": { "zod": "^4.6.7" } }, "sha512-+6jHBScFn0azbJx2bue9iGqt7lLK8ZMu5W1gWZPB4nH5iH0lpWUwGC6K3ALGoseHSnduG8fLr4ZbD2ZV9TXRlQ=="],
+    "@clickscloud/integration-sdk": ["@clickscloud/integration-sdk@3.0.1", "https://npm.dev.clickscloud.tech/@clickscloud/integration-sdk/-/integration-sdk-3.0.1.tgz", { "dependencies": { "zod": "^4.6.7" } }, "sha512-d+4LpPOpj6yGCdcvGruXkHVXR8wlyIfhRxy3GRviXl5YJAxRBknB7ln75BYLbAssYSuTc/XWFTeBEtE78CziaQ=="],
 
-    "@clickscloud/integration-sdk-nestjs": ["@clickscloud/integration-sdk-nestjs@3.0.0", "https://npm.dev.clickscloud.tech/@clickscloud/integration-sdk-nestjs/-/integration-sdk-nestjs-3.0.0.tgz", { "dependencies": { "@clickscloud/integration-sdk": "^3.0.0" }, "peerDependencies": { "@nestjs/common": ">=11", "@nestjs/core": ">=11", "reflect-metadata": ">=0.2", "rxjs": ">=7" } }, "sha512-A2oCWgMiSxx400AA/yYfEfyWvFtolTJOBoOPKggDSPvETNi5CYeeRtrbR9WD+DiS12CmmmlwbYLzS5rEHS3Mng=="],
+    "@clickscloud/integration-sdk-nestjs": ["@clickscloud/integration-sdk-nestjs@3.0.1", "https://npm.dev.clickscloud.tech/@clickscloud/integration-sdk-nestjs/-/integration-sdk-nestjs-3.0.1.tgz", { "dependencies": { "@clickscloud/integration-sdk": "^3.0.1" }, "peerDependencies": { "@nestjs/common": ">=11", "@nestjs/core": ">=11", "reflect-metadata": ">=0.2", "rxjs": ">=7" } }, "sha512-izepsqjX2yv+stoaZ0sjebDhIA4fPPCEw8WcPaulhpMqLaadaAnwWiQLM1DOJ8qFfKkKRxZAkbIY4OMYK2AQlQ=="],
 
-    "@clickscloud/integration-test-kit": ["@clickscloud/integration-test-kit@3.0.0", "https://npm.dev.clickscloud.tech/@clickscloud/integration-test-kit/-/integration-test-kit-3.0.0.tgz", { "dependencies": { "@clickscloud/integration-sdk": "^3.0.0", "ajv": "^8.20.0", "ajv-formats": "^3.0.1" }, "bin": { "clicks-integration-test": "dist/cli.mjs" } }, "sha512-z4oKrv9o0IACblANUQ1qhyjghREC+574PpmilPIvfD7n+N3pzKHAVJ0HZlGx12o8XY679LpG+ZCVireu96miOA=="],
+    "@clickscloud/integration-test-kit": ["@clickscloud/integration-test-kit@3.0.1", "https://npm.dev.clickscloud.tech/@clickscloud/integration-test-kit/-/integration-test-kit-3.0.1.tgz", { "dependencies": { "@clickscloud/integration-sdk": "^3.0.1", "ajv": "^8.20.0", "ajv-formats": "^3.0.1" }, "bin": { "clicks-integration-test": "dist/cli.mjs" } }, "sha512-heGQ2tVchJ/s9Pbuy1i4EHz6kyZXo3ui0K/861J01StyqQ38x5uDh414Y7wVpdRMZcrk2DxN/uNISGsm6ybQaQ=="],
 
     "@emnapi/core": ["@emnapi/core@2.0.0-beta.3", "", { "dependencies": { "@emnapi/wasi-threads": "2.2.0", "tslib": "^2.4.0" } }, "sha512-KA+gOBtbifRATmUa/Gpf5C2B2EJ0r4brHUT3XSgACeHREcuiObXH56xd+B3fFsEFbUT04VBEe6MuZiCtMp0tQg=="],
 
