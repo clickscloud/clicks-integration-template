@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
-import { AppConfig } from './config/app-config';
+import { AppConfig } from './config';
 
 /**
  * Starts the integration. `rawBody` keeps the exact bytes Clicks signed; shutdown hooks close
@@ -19,5 +19,6 @@ bootstrap().catch((error: unknown) => {
   process.stderr.write(
     `${JSON.stringify({ level: 'fatal', msg: error instanceof Error ? error.message : 'boot failed' })}\n`,
   );
+  // eslint-disable-next-line n/no-process-exit -- boot failed; open handles must not keep the process up
   process.exit(1);
 });

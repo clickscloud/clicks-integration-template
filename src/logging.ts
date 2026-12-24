@@ -1,5 +1,5 @@
 import type { Params } from 'nestjs-pino';
-import type { AppConfig } from './config/app-config';
+import type { AppConfig } from './config';
 
 const REQUEST_IDENTITY_PATTERN = /^[A-Za-z0-9._:-]{1,200}$/;
 

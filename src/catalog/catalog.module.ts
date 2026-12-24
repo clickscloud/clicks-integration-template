@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import type { Catalog } from '@clickscloud/integration-sdk';
-import { AppConfig } from '../config/app-config';
+import { AppConfig } from '../config';
 import { buildCatalog } from './catalog';
 
 /** Injection token of the {@link Catalog}. */

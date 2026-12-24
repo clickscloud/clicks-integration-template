@@ -1,6 +1,6 @@
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
-import { AppConfig } from '../config/app-config';
+import { AppConfig } from '../config';
 import { UsageService } from './usage.service';
 
 const INTERVAL_NAME = 'usage-push';

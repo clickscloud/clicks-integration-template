@@ -1,17 +1,30 @@
-import js from '@eslint/js';
+import { defineClicksConfig } from '@clickscloud/eslint-config';
 import jsdoc from 'eslint-plugin-jsdoc';
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
-  { ignores: ['dist/**', 'coverage/**', 'node_modules/**', '.github/conventions/**'] },
-  js.configs.recommended,
-  ...tseslint.configs.strictTypeChecked,
-  ...tseslint.configs.stylisticTypeChecked,
+const strictTypeRules = Object.assign({}, ...tseslint.configs.strictTypeChecked.map((config) => config.rules));
+const stylisticTypeRules = Object.assign({}, ...tseslint.configs.stylisticTypeChecked.map((config) => config.rules));
+
+export default [
+  ...defineClicksConfig({
+    tsconfigRootDir: import.meta.dirname,
+    node: true,
+    prettier: true,
+    featureRoots: ['src'],
+    ignores: ['.github/conventions/**'],
+  }),
   {
-    languageOptions: {
-      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
-    },
     rules: {
+      'n/no-unsupported-features/node-builtins': ['error', { ignores: ['crypto', 'import.meta.dirname'] }],
+    },
+  },
+  {
+    files: ['**/*.ts'],
+    rules: {
+      ...strictTypeRules,
+      ...stylisticTypeRules,
+      'import-x/extensions': 'off',
+      'import-x/no-useless-path-segments': ['error', { noUselessIndex: false }],
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/consistent-type-imports': 'off',
       '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
@@ -67,11 +80,15 @@ export default tseslint.config(
     },
   },
   {
+    files: ['test/**/*.ts'],
+    rules: { 'clicks/barrel-imports': 'off' },
+  },
+  {
+    files: ['**/*.controller.ts', 'src/store/memory-store.ts'],
+    rules: { 'class-methods-use-this': 'off' },
+  },
+  {
     files: ['src/**/*.module.ts'],
     rules: { '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }] },
   },
-  {
-    files: ['**/*.js', '**/*.mjs'],
-    ...tseslint.configs.disableTypeChecked,
-  },
-);
+];

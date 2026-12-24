@@ -18,32 +18,46 @@ function withoutSchemaParam(url: string): string {
 export class AppConfig {
   /** Port to listen on. */
   readonly port: number;
+
   /** Public origin of this integration. */
   readonly publicUrl: string;
+
   /** Your product's web app. */
   readonly appUrl: string;
+
   /** Clicks environment. */
   readonly environment: string;
+
   /** Clicks API origin. */
   readonly clicksApiUrl: string;
+
   /** Launch-token issuer, when it differs from the Clicks API origin. */
   readonly clicksIssuer: string | undefined;
+
   /** Host usage calls are signed for, when it differs from the Clicks API host. */
   readonly callbackHost: string | undefined;
+
   /** Launch-token audience. */
   readonly slug: string;
+
   /** Key id of the signing key. */
   readonly keyId: string;
+
   /** PEM of the signing key. */
   readonly signingKeyPem: string;
+
   /** Key that seals binding credentials. */
   readonly dataKey: Buffer;
+
   /** Postgres URL; `undefined` keeps state in memory. */
   readonly databaseUrl: string | undefined;
+
   /** Minutes between usage pushes; 0 is off. */
   readonly usagePushIntervalMinutes: number;
+
   /** Whether http URLs are allowed. */
   readonly allowInsecure: boolean;
+
   /** pino log level. */
   readonly logLevel: Env['LOG_LEVEL'];
 

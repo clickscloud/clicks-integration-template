@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { HealthIndicatorService, type HealthIndicatorResult } from '@nestjs/terminus';
-import { Store } from '../store/store';
+import { Store } from '../store';
 
 /** Reports whether the store answers. */
 @Injectable()

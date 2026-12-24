@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { CatalogModule } from '../catalog/catalog.module';
+import { CatalogModule } from '../catalog';
 import { OsbService } from './osb.service';
 import { ParameterValidator } from './parameter-validator';
 

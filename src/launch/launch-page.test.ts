@@ -11,6 +11,7 @@ describe('launch page', () => {
   });
 
   it('links only safe URLs', () => {
+    // eslint-disable-next-line no-script-url -- the URL the guard must refuse
     expect(safeUrl('javascript:alert(1)')).toBeNull();
     expect(safeUrl('http://x.example')).toBeNull();
     expect(safeUrl('http://x.example', true)).toBe('http://x.example/');

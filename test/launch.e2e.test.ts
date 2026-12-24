@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { mintTestLaunchToken, signTestRequest } from '@clickscloud/integration-sdk/testing';
 import { createFakeClicks, type FakeClicks } from '@clickscloud/integration-test-kit';
-import { PLAN_IDS, SERVICE_ID } from '../src/catalog/catalog';
+import { PLAN_IDS, SERVICE_ID } from '../src/catalog';
 import { bootIntegration, type BootedIntegration } from './boot';
 
 const context = {

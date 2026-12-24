@@ -38,13 +38,15 @@ const EnvSchema = z
   })
   .superRefine((env, context) => {
     if (env.ALLOW_INSECURE) return;
-    for (const key of ['CLICKS_API_URL', 'APP_URL'] as const)
-      if (!env[key].startsWith('https://'))
+    (['CLICKS_API_URL', 'APP_URL'] as const)
+      .filter((key) => !env[key].startsWith('https://'))
+      .forEach((key) => {
         context.addIssue({
           code: 'custom',
           path: [key],
           message: 'must be https (set ALLOW_INSECURE=true for local runs)',
         });
+      });
   });
 
 /** Validated environment. */

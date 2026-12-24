@@ -39,6 +39,16 @@ There is one long-lived branch, `main`.
 - Protocol handling belongs in `@clickscloud/integration-sdk`, not in the template.
 - Developer docs: https://developers.dev.clickscloud.tech (sign-in required)
 
+## Code style
+
+ESLint enforces it (`bun run lint`) through [`@clickscloud/eslint-config`](https://github.com/clickscloud/ui/blob/main/packages/eslint-config/README.md), with no baseline of suppressed problems:
+
+- Airbnb JavaScript style guide. No clever one-liners, nested ternaries or ternaries that pick property names.
+- Each feature folder exposes its API through `index.ts`; other folders import that barrel, and there are no import cycles.
+- Components and types are `PascalCase`, hooks `useX`, `UPPER_SNAKE` only for true constants, one exported component per file.
+- Files and folders are kebab-case.
+- Comments are JSDoc only. Each `eslint-disable` states why.
+
 ## Testing
 
 - `bun run check` runs what CI runs. Add tests with the change.
