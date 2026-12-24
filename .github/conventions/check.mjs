@@ -130,7 +130,11 @@ function git(...args) {
 
 /** Fetches the commits as data; nothing from them is checked out. */
 function fetchCommits(...commits) {
-    execFileSync('git', ['fetch', '--quiet', '--no-tags', '--depth=1', 'origin', ...commits], { stdio: 'inherit' });
+    const depth = [];
+    if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
+        depth.push('--depth=1');
+    }
+    execFileSync('git', ['fetch', '--quiet', '--no-tags', ...depth, 'origin', ...commits], { stdio: 'inherit' });
 }
 
 /** Path to blob id for every file of each long-lived branch the repository has. */
