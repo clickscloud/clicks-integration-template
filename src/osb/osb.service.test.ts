@@ -8,7 +8,7 @@ import { MemoryStore } from '../store';
 import { OsbService } from './osb.service';
 import { ParameterValidator } from './parameter-validator';
 
-const catalog = buildCatalog('https://app.example.com');
+const catalog = buildCatalog('https://app.example.com', 'example-app');
 const [service] = catalog.services;
 const plans = service?.plans ?? [];
 const starter = plans.find((plan) => plan.id === PLAN_IDS.starter) as Plan;

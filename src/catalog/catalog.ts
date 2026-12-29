@@ -54,9 +54,10 @@ const meters: Meter[] = [{ key: 'reviews', unit: 'reviews', aggregation: 'sum' }
 /**
  * The catalogue Clicks reads. Prices are not part of it: Clicks staff map each plan to a price per market.
  * @param publicUrl - This integration's public origin; the launch URL is built from it.
+ * @param serviceName - The service's name, unique across Clicks: the integration's slug (APP_SLUG).
  * @returns The catalogue.
  */
-export function buildCatalog(publicUrl: string): Catalog {
+export function buildCatalog(publicUrl: string, serviceName: string): Catalog {
   const plan = (id: string, name: string, description: string): Plan => ({
     id,
     name,
@@ -78,7 +79,7 @@ export function buildCatalog(publicUrl: string): Catalog {
     services: [
       {
         id: SERVICE_ID,
-        name: 'example-app',
+        name: serviceName,
         description: 'An example Clicks App: product reviews for your store',
         bindable: true,
         plan_updateable: true,
