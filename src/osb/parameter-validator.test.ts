@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildCatalog } from '../catalog';
 import { ParameterValidator } from './parameter-validator';
 
-const [plan] = buildCatalog('https://app.example.com').services[0]?.plans ?? [];
+const [plan] = buildCatalog('https://app.example.com', 'example-app').services[0]?.plans ?? [];
 
 describe('ParameterValidator', () => {
   const validator = new ParameterValidator();

@@ -12,7 +12,7 @@ export const CATALOG = Symbol('CATALOG');
     {
       provide: CATALOG,
       inject: [AppConfig],
-      useFactory: (config: AppConfig): Catalog => buildCatalog(config.publicUrl),
+      useFactory: (config: AppConfig): Catalog => buildCatalog(config.publicUrl, config.slug),
     },
   ],
   exports: [CATALOG],

@@ -40,7 +40,7 @@ The app logs JSON with pino and never logs signatures, tokens or bodies. It shut
 ## Make it yours
 
 1. Implement `Product` in `src/product/`, then register your class in `product.module.ts`. Every method must be safe to repeat. Throw `RefusedChangeError` to refuse a plan change and `RefusedRequestError` to refuse a bad request.
-2. Edit `src/catalog/catalog.ts`: your service name (a lowercase slug), plans, schemas and meters. Generate new uuids for the service and plan ids.
+2. Edit `src/catalog/catalog.ts`: plans, schemas and meters. The service is named after APP_SLUG, so it is unique across Clicks. Generate new uuids for the service and plan ids.
 3. Run `bun run conformance` until it is green. Then register your dev URL and public key with Clicks.
 
 ## Scripts
