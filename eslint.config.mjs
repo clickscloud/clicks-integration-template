@@ -1,15 +1,13 @@
-import { defineClicksConfig } from '@clickscloud/eslint-config';
 import jsdoc from 'eslint-plugin-jsdoc';
 import tseslint from 'typescript-eslint';
+import { clicksStyle } from './eslint/clicks-style.mjs';
 
 const strictTypeRules = Object.assign({}, ...tseslint.configs.strictTypeChecked.map((config) => config.rules));
 const stylisticTypeRules = Object.assign({}, ...tseslint.configs.stylisticTypeChecked.map((config) => config.rules));
 
 export default [
-  ...defineClicksConfig({
+  ...clicksStyle({
     tsconfigRootDir: import.meta.dirname,
-    node: true,
-    prettier: true,
     featureRoots: ['src'],
     ignores: ['.github/conventions/**'],
   }),
@@ -90,5 +88,12 @@ export default [
   {
     files: ['src/**/*.module.ts'],
     rules: { '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }] },
+  },
+  {
+    files: ['eslint.config.mjs', 'eslint/**/*.mjs'],
+    rules: {
+      'import-x/extensions': ['error', 'ignorePackages'],
+      'import-x/no-extraneous-dependencies': ['error', { devDependencies: true }],
+    },
   },
 ];

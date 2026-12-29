@@ -2,13 +2,13 @@
 
 A starting point for a Clicks integration: a service merchants find on the Clicks Integrations page, switch on with one click and open with single sign-on. Clicks sells your plans and calls your API to create, change, pause and delete a workspace per merchant; you push usage back.
 
-Built on NestJS and Bun with [`@clickscloud/integration-sdk`](https://github.com/clickscloud/integration-sdk). The SDK handles the protocol: signature checks, the Open Service Broker routes, launch tokens and signed usage reports. You write your product's calls. The wire format is Open Service Broker API 2.17 plus the Clicks profile.
+Built on NestJS and Bun with [`@clickscloud/integration-sdk`](https://developers.dev.clickscloud.tech/docs/sdk). The SDK handles the protocol: signature checks, the Open Service Broker routes, launch tokens and signed usage reports. You write your product's calls. The wire format is Open Service Broker API 2.17 plus the Clicks profile.
 
 Developer docs: https://developers.dev.clickscloud.tech (sign-in required)
 
 ## Quick start
 
-Needs Bun 1.3 or newer and Node 22 or newer. A read token for the Clicks npm registry in your user `~/.npmrc`, as `//npm.dev.clickscloud.tech/:_authToken=...`. Never commit it.
+Needs Bun 1.3 or newer and Node 22 or newer. The `@clickscloud/integration-*` packages install from the Clicks npm registry (`.npmrc`) with no token.
 
 ```bash
 bun install

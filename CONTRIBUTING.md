@@ -3,7 +3,7 @@
 ## Development setup
 
 - Bun 1.3 or newer and Node 22 or newer (CI uses 24).
-- A read token for the Clicks npm registry in your user `~/.npmrc`, as `//npm.dev.clickscloud.tech/:_authToken=...`. Never commit it.
+- No registry token: the `@clickscloud/integration-*` packages install from the Clicks npm registry (`.npmrc`) anonymously.
 
 ```bash
 bun install
@@ -41,7 +41,7 @@ There is one long-lived branch, `main`.
 
 ## Code style
 
-ESLint enforces it (`bun run lint`) through [`@clickscloud/eslint-config`](https://github.com/clickscloud/ui/blob/main/packages/eslint-config/README.md), with no baseline of suppressed problems:
+ESLint enforces it (`bun run lint`) through `eslint/clicks-style.mjs`, built on [`eslint-config-airbnb-extended`](https://github.com/NishargShah/eslint-config-airbnb-extended), with no baseline of suppressed problems:
 
 - Airbnb JavaScript style guide. No clever one-liners, nested ternaries or ternaries that pick property names.
 - Each feature folder exposes its API through `index.ts`; other folders import that barrel, and there are no import cycles.
