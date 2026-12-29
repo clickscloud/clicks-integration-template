@@ -7,6 +7,9 @@ on:
 
 jobs:
   check:
+    if: >-
+      github.repository == 'clickscloud/clicks-integration-template' &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
@@ -15,11 +18,7 @@ jobs:
         with:
           node-version: 24
       - name: Install
-        run: |
-          echo "//npm.dev.clickscloud.tech/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
-          bun install --frozen-lockfile
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_CLICKSCLOUD_TOKEN }}
+        run: bun install --frozen-lockfile
       - run: bun run format:check
       - run: bun run lint
       - run: bun run typecheck
