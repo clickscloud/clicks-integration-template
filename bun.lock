@@ -25,6 +25,7 @@
       },
       "devDependencies": {
         "@clickscloud/integration-test-kit": "^3.1.0",
+        "@nestjs/skills": "0.1.4",
         "@nestjs/testing": "^12.6.3",
         "@swc/core": "^1.16.30",
         "@types/express": "^5.0.6",
@@ -161,6 +162,8 @@
     "@nestjs/platform-express": ["@nestjs/platform-express@12.6.3", "", { "dependencies": { "cors": "2.8.6", "express": "5.3.0", "multer": "2.5.0", "path-to-regexp": "8.4.2", "tslib": "2.9.1" }, "peerDependencies": { "@nestjs/common": "^12.0.0", "@nestjs/core": "^12.0.0", "rxjs": "^7.1.0" } }, "sha512-lvyUZbtp8VC7sksQHcUkLWJRlxyGvlYFptwZvQXcBw9r85MeX3XAJO/4ETQzFP4atxTIJ9qcT8prMESjmYv3xQ=="],
 
     "@nestjs/schedule": ["@nestjs/schedule@12.0.4", "", { "dependencies": { "cron": "4.4.0" }, "peerDependencies": { "@nestjs/common": "^11.0.0 || ^12.0.0", "@nestjs/core": "^11.0.0 || ^12.0.0" } }, "sha512-C797UxK2mOB8kTSwEfHmwy3Ut72qSLkS/BLFHR3jPW/NZKZkqGFpoX5Ga3QlLdeugCg6NxrXhvgOMxioHhFzXg=="],
+
+    "@nestjs/skills": ["@nestjs/skills@0.1.4", "", { "bin": { "nestjs-skills": "bin/cli.js" } }, "sha512-yIla8M3NQv7lhEHcmHLNkoKz+1fxsm7B5dChh9EK0mKnHiDm0oxJKg1hmMJTWbn65cHZvMh6C2yBcMFYE0dShw=="],
 
     "@nestjs/terminus": ["@nestjs/terminus@12.2.1", "", { "peerDependencies": { "@grpc/grpc-js": "*", "@grpc/proto-loader": "*", "@mikro-orm/core": "*", "@mikro-orm/nestjs": "*", "@nestjs/axios": "^4.0.0 || ^12.0.0", "@nestjs/common": "^11.0.0 || ^12.0.0", "@nestjs/core": "^11.0.0 || ^12.0.0", "@nestjs/microservices": "^11.0.0 || ^12.0.0", "@nestjs/mongoose": "^11.0.0 || ^12.0.0", "@nestjs/sequelize": "^11.0.0 || ^12.0.0", "@nestjs/swagger": "^11.0.0 || ^12.0.0", "@nestjs/typeorm": "^11.0.0 || ^12.0.0", "@prisma/client": "*", "mongoose": "*", "reflect-metadata": "^0.1.12 || ^0.2.0", "rxjs": "^7.1.0", "sequelize": "*", "typeorm": "*" }, "optionalPeers": ["@grpc/grpc-js", "@grpc/proto-loader", "@mikro-orm/core", "@mikro-orm/nestjs", "@nestjs/axios", "@nestjs/microservices", "@nestjs/mongoose", "@nestjs/sequelize", "@nestjs/swagger", "@nestjs/typeorm", "@prisma/client", "mongoose", "sequelize", "typeorm"] }, "sha512-QV3J9zjsPsSix5gGWXcltupWUgQdsV03vayAs24IYy4WwNl51x9VDYKsc1B+A4HIVOnRaFyrOYNkIGvn4SY3+g=="],
 
